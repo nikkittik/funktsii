@@ -383,7 +383,7 @@
       '<div class="bind-top"><div><div class="bind-title">' + esc(p.title) + '</div>' +
         '<div class="bind-sub">' + esc(p.department) + ' · ' + X.nPeople(p.headcount) + '</div></div>' +
         '<span class="chip chip-warn">Нужна проверка</span></div>' +
-      '<div class="bind-q">Выберите профстандарт, который лучше описывает работу:</div>' + opts +
+      '<div class="bind-q">Выберите профстандарт, который лучше описывает работу — выбор сохраняется сразу:</div>' + opts +
       (editable ? '' : '<div class="hint">Привязку подтверждает автор анализа в статусе «Черновик».</div>') +
     '</div>';
   }
@@ -589,16 +589,8 @@
       '<div class="hint">Оцените от 1 до 5: 1 — совсем не обосновано, 5 — полностью обосновано. Эта оценка — часть проверки гипотезы.</div>' +
       '<div class="rating-scale" role="radiogroup" aria-label="Оценка обоснованности 1–5">' + opts + '</div>' +
       '<div class="error-text" id="rating-error" hidden role="alert"></div>' +
-      '<button type="button" class="btn btn-primary" data-action="save-rating" data-id="' + a.id + '" data-pos="' + pos.id + '">Сохранить и к следующей должности</button></div>';
-  }
-
-  function nextUnreviewed(a, currentId) {
-    for (var i = 0; i < a.positions.length; i++) {
-      var p = a.positions[i];
-      if (p.id === currentId) continue;
-      if (p.standardCode && p.status !== 'done') return p;
-    }
-    return null;
+      '<button type="button" class="btn btn-primary" data-action="save-rating" data-id="' + a.id + '" data-pos="' + pos.id + '">Сохранить оценку</button>' +
+      '<div class="hint mt-8">После сохранения откроется карта: выберите следующую должность или откройте отчёт.</div></div>';
   }
 
   function renderPosition(user, aid, pid) {
@@ -628,8 +620,11 @@
     }
     var m = pos.functions.length;
     var decided = pos.functions.filter(function (f) { return !!f.decision; }).length;
-    html += '<div class="mt-16 mb-12"><div class="strong small">Решено ' + decided + ' из ' + m + ' ' + X.plural(m, 'функции', 'функций', 'функций') + '</div>' +
-      '<div class="progress mt-8"><i style="width:' + (m ? Math.round(100 * decided / m) : 0) + '%"></i></div></div>';
+    var pendingRating = editable && m > 0 && decided === m && pos.rating == null;
+    html += '<div class="mt-16 mb-12"><div class="flex between center gap-8 wrap"><div class="strong small">Решено ' + decided + ' из ' + m + ' ' + X.plural(m, 'функции', 'функций', 'функций') + '</div>' +
+      (pendingRating ? '<button type="button" class="btn btn-secondary btn-sm" data-action="scroll-rating" id="go-rating">Поставить оценку ↓</button>' : '') + '</div>' +
+      '<div class="progress mt-8"><i style="width:' + (m ? Math.round(100 * decided / m) : 0) + '%"></i></div>' +
+      (pendingRating ? '<div class="hint" id="rating-hint">Все функции разобраны — осталось поставить оценку обоснованности. Блок оценки — внизу страницы.</div>' : '') + '</div>';
     var wideCount = pos.functions.filter(function (f) { return (f.high - f.low) > 40; }).length;
     if (wideCount) {
       html += '<div class="banner banner-warn"><div class="b-icon">!</div><div><div class="banner-title">Нужна экспертная проверка</div>' +
@@ -694,6 +689,15 @@
     } else fallback();
   }
 
+  function timeBlockHtml(st) {
+    if (st.reduction == null) {
+      return '<div class="hint">Введите время ручной оценки в минутах, чтобы посчитать сокращение. Цель гипотезы — минус 50%.</div>';
+    }
+    var hit = st.reduction >= 50;
+    return '<div class="c-metric mt-8"><span class="small">В прототипе: <b>' + (st.medianSec != null ? X.formatDuration(st.medianSec) : '—') + '</b> на должность · сокращение <b>' + st.reduction + '%</b></span>' +
+      '<span class="chip ' + (hit ? 'chip-ok' : 'chip-warn') + ' no-dot">' + (hit ? 'цель достигнута' : 'цель не достигнута') + '</span></div>';
+  }
+
   function renderReport(user, a) {
     var st = S.computeStats(a);
     var goodCount = a.positions.filter(function (p) { return p.status === 'done' && p.rating >= 4; }).length;
@@ -703,14 +707,7 @@
     } else {
       shareBlock = '<span class="strong tabular">' + st.share45 + '%</span> <span class="muted small">(' + goodCount + ' из ' + st.ratingsCount + ')</span> <span class="chip ' + (st.share45 >= 70 ? 'chip-ok' : 'chip-warn') + ' no-dot">цель ≥ 70%</span>';
     }
-    var timeBlock;
-    if (st.reduction == null) {
-      timeBlock = '<div class="hint">Введите время ручной оценки в минутах, чтобы посчитать сокращение. Цель гипотезы — минус 50%.</div>';
-    } else {
-      var hit = st.reduction >= 50;
-      timeBlock = '<div class="c-metric mt-8"><span class="small">В прототипе: <b>' + (st.medianSec != null ? X.formatDuration(st.medianSec) : '—') + '</b> на должность · сокращение <b>' + st.reduction + '%</b></span>' +
-        '<span class="chip ' + (hit ? 'chip-ok' : 'chip-warn') + ' no-dot">' + (hit ? 'цель достигнута' : 'цель не достигнута') + '</span></div>';
-    }
+    var timeBlock = timeBlockHtml(st);
     var decisionTotal = st.decisions;
     var decBar = '', legend = '';
     if (decisionTotal) {
@@ -744,7 +741,7 @@
         '<div class="flex between center gap-12 wrap mt-16"><div class="grow" style="min-width:240px"><div class="small strong">Сколько минут уходит на одну должность вручную?</div>' +
           '<div class="tiny muted">Ваша оценка привычного способа — для сравнения с прототипом</div></div>' +
           '<div class="flex center gap-8"><input class="input metric-input" id="manual-minutes" type="number" min="1" max="600" inputmode="numeric" placeholder="мин" aria-label="Минут на должность вручную" value="' + (st.manualMinutes != null ? st.manualMinutes : '') + '" data-id="' + a.id + '">' +
-          '<span class="chip chip-neutral no-dot">цель: время −50%</span></div></div>' + timeBlock +
+          '<span class="chip chip-neutral no-dot">цель: время −50%</span></div></div><div id="hyp-time">' + timeBlock + '</div>' +
       '</div>' +
       '<div class="card card-pad mt-16"><div class="card-title" style="font-size:16px">Решения по функциям</div>' +
         '<div class="mt-12">' + decBar + '</div>' + legend +
@@ -1000,13 +997,25 @@
 
     'accept-rec': function (el) {
       var user = S.getUser();
-      runWrite('Сохранение решения', function () { return S.acceptRecommendation(user, el.dataset.id, el.dataset.pos, el.dataset.fn); }, function () { toast('Рекомендация принята', 'ok'); refresh(); });
+      var hadRating = !!document.getElementById('rating-box');
+      runWrite('Сохранение решения', function () { return S.acceptRecommendation(user, el.dataset.id, el.dataset.pos, el.dataset.fn); }, function () {
+        toast('Рекомендация принята', 'ok'); refresh(); afterDecision(hadRating, null);
+      });
+    },
+    'scroll-rating': function () {
+      var rb = document.getElementById('rating-box');
+      if (!rb) return;
+      try { rb.scrollIntoView({ block: 'center' }); } catch (e) {}
+      var r = rb.querySelector('input[name="rating"]');
+      if (r) { try { r.focus({ preventScroll: true }); } catch (e2) {} }
     },
     'remove-cancel': function () { closeModal(); refresh(); },
     'remove-confirm': function (el) {
       var user = S.getUser(); closeModal();
-      runWrite('Сохранение решения', function () { return S.setDecision(user, el.dataset.id, el.dataset.pos, el.dataset.fn, 'remove', { confirmed: true }); },
-        function (res) { if (res && res.needsConfirm) { openRemoveConfirm(user, el.dataset.id, el.dataset.pos, el.dataset.fn, res.fn); return; } toast('Решение сохранено', 'ok'); refresh(); });
+      var hadRating = !!document.getElementById('rating-box');
+      var fnCode = el.dataset.fn;
+      runWrite('Сохранение решения', function () { return S.setDecision(user, el.dataset.id, el.dataset.pos, fnCode, 'remove', { confirmed: true }); },
+        function (res) { if (res && res.needsConfirm) { openRemoveConfirm(user, el.dataset.id, el.dataset.pos, fnCode, res.fn); return; } toast('Решение сохранено', 'ok'); refresh(); afterDecision(hadRating, fnCode); });
     },
     'change-standard-open': function (el) { openChangeStandardModal(S.getUser(), el.dataset.id, el.dataset.pos); },
     'change-standard-submit': function (el) {
@@ -1026,11 +1035,9 @@
       var seconds = (Date.now() - (ui.openedAt[pid] || Date.now())) / 1000;
       el.disabled = true; el.textContent = 'Сохранение…';
       runWrite('Сохранение оценки', function () { return S.saveRating(user, aid, pid, rating, seconds); }, function (pos) {
-        toast('Оценка сохранена · должность разобрана', 'ok');
-        var a = S.getAnalysisRaw(aid);
-        var next = a ? nextUnreviewed(a, pid) : null;
+        toast('Оценка сохранена · должность разобрана. Выберите следующую должность или откройте отчёт', 'ok');
         ui.activePosKey = null;
-        location.hash = next ? ('#/a/' + aid + '/p/' + next.id) : ('#/a/' + aid + '?tab=map');
+        location.hash = '#/a/' + aid + '?tab=map';
       });
     },
     'copy-report': function (el) {
@@ -1117,12 +1124,6 @@
       return;
     }
     if (t.id === 'map-dept') { ui.mapFilterDept = t.value; refresh(); return; }
-    if (t.id === 'manual-minutes') {
-      var user = S.getUser();
-      try { S.setManualMinutes(user, t.dataset.id, t.value); } catch (err) {}
-      refresh();
-      return;
-    }
     if (t.dataset && t.dataset.bindPos) {
       var code = t.value === '__none__' ? null : t.value;
       var u = S.getUser();
@@ -1136,9 +1137,11 @@
     if (t.matches('select[data-decision]')) {
       var val = t.value; if (!val) return;
       var usr = S.getUser();
-      runWrite('Сохранение решения', function () { return S.setDecision(usr, t.dataset.id, t.dataset.pos, t.dataset.fn, val, {}); }, function (res) {
-        if (res && res.needsConfirm) { openRemoveConfirm(usr, t.dataset.id, t.dataset.pos, t.dataset.fn, res.fn); return; }
-        toast('Решение сохранено', 'ok'); refresh();
+      var hadRating = !!document.getElementById('rating-box');
+      var fnCode = t.dataset.fn;
+      runWrite('Сохранение решения', function () { return S.setDecision(usr, t.dataset.id, t.dataset.pos, fnCode, val, {}); }, function (res) {
+        if (res && res.needsConfirm) { openRemoveConfirm(usr, t.dataset.id, t.dataset.pos, fnCode, res.fn); return; }
+        toast('Решение сохранено', 'ok'); refresh(); afterDecision(hadRating, fnCode);
       });
     }
   }
@@ -1147,6 +1150,13 @@
     var t = e.target;
     if (!t) return;
     if (t.id === 'map-search') { ui.mapSearch = t.value; refreshMapList(); return; }
+    if (t.id === 'manual-minutes') {
+      var user = S.getUser(), a = null;
+      try { a = S.setManualMinutes(user, t.dataset.id, t.value); } catch (err) {}
+      var box = document.getElementById('hyp-time');
+      if (a && box) box.innerHTML = timeBlockHtml(S.computeStats(a));
+      return;
+    }
     if (t.id === 'nf-title') { ui.newForm.title = t.value; return; }
     if (t.id === 'nf-company') { ui.newForm.company = t.value; return; }
     if (t.id === 'return-comment') { var er = document.getElementById('return-error'); if (er) er.hidden = true; return; }
@@ -1187,6 +1197,15 @@
     bindScreen(user, route);
   }
   function refresh() { render({ keepScroll: true }); }
+  /* после сохранения решения: вернуть фокус на то же поле и показать блок оценки, если он появился */
+  function afterDecision(hadRating, fnCode) {
+    if (fnCode) {
+      var sel = document.querySelector('select[data-fn="' + fnCode + '"]');
+      if (sel) { try { sel.focus({ preventScroll: true }); } catch (e) {} }
+    }
+    var rb = document.getElementById('rating-box');
+    if (!hadRating && rb) { try { rb.scrollIntoView({ block: 'center' }); } catch (e2) {} }
+  }
 
   function applyUserFromQuery() {
     try {

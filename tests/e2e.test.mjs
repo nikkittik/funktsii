@@ -53,6 +53,8 @@ test('Лендинг: название, задача, сценарии роле�
   assert.equal(await page.locator('[data-role-link]').count(), 3);
   assert.match(await page.locator('#hero-cta').getAttribute('href'), /app\.html\?user=u_anna/);
   assert.equal(await page.locator('#hero-cta-hrd').getAttribute('href'), 'app.html?user=u_elena');
+  assert.match(await page.locator('#hero-role-note').innerText(), /HR BP/);
+  assert.match(await page.locator('#hero-role-note').innerText(), /HRD/);
   assert.equal(await page.locator('#problem .feature-card').count(), 3);
   assert.match(await page.locator('main').innerText(), /Сценарий|Три роли|Три роли — три готовых сценария/);
   // главная кнопка ведёт в рабочий прототип
@@ -96,8 +98,9 @@ test('TC-01: создание анализа из CSV с колонкой ФИО
     assert.ok(!dump.includes(name), 'в localStorage не должно быть ' + name);
   }
   const storedAn = await page.evaluate(() => {
-    const keys = Object.keys(localStorage).filter((k) => k.startsWith('fx:v1:a:') && k !== 'fx:v1:a:an-kvartal1');
-    const a = JSON.parse(localStorage.getItem(keys[0]));
+    const items = Object.keys(localStorage).filter((k) => k.startsWith('fx:v1:a:'))
+      .map((k) => JSON.parse(localStorage.getItem(k)));
+    const a = items.find((x) => x.title === 'Проверка CSV') || items[0];
     return {
       title: a.title, n: a.positions.length,
       people: a.positions.reduce((s, p) => s + p.headcount, 0),
@@ -144,7 +147,7 @@ test('TC-03: пустая форма — ошибки под тремя поля
   await ctx.close();
 });
 
-test('TC-04: решения сохраняются после перезагрузки, оценка 1–5 и переход к следующей должности', async () => {
+test('TC-04: решения сохраняются после перезагрузки, оценка 1–5 и возврат к карте', async () => {
   const { ctx, page, errors } = await open('/app.html?user=u_anna#/a/an-kvartal1/p/pos-002');
   await page.waitForSelector('[data-fn-card]');
   assert.equal(await page.locator('[data-fn-card]').count(), 4);
@@ -171,10 +174,13 @@ test('TC-04: решения сохраняются после перезагру
   assert.equal(await page.locator('select[data-fn="PS-01.F3"]').inputValue(), 'expert');
   assert.match(await page.locator('main').innerText(), /Решено 4 из 4 функций/);
   assert.match(await page.locator('[data-fn-status="PS-01.F2"]').innerText(), /Сохранено · Рекомендация ИИ: Обучить работе с ИИ/);
-  // оценка обоснованности
+  // оценка обоснованности: после сохранения открывается карта, а не следующая должность
   await page.check('#rt-5');
   await page.click('[data-action="save-rating"]');
-  await page.waitForURL(/#\/a\/an-kvartal1\/p\/pos-001/);
+  await page.waitForURL(/#\/a\/an-kvartal1\?tab=map/);
+  assert.ok(!(await hash(page)).includes('/p/pos-001'), 'после оценки не должно открываться чужое поле должности');
+  await page.waitForSelector('.pos-row');
+  assert.match(await page.locator('.pos-row', { hasText: 'Бухгалтер по расчёту заработной платы' }).innerText(), /Разобрано/);
   const pos = await page.evaluate(() => JSON.parse(localStorage.getItem('fx:v1:a:an-kvartal1')).positions.find((p) => p.id === 'pos-002'));
   assert.equal(pos.status, 'done');
   assert.equal(pos.rating, 5);
@@ -415,7 +421,7 @@ test('Метрика гипотезы: доля оценок 4–5 и сокра
   }
   await page.check('#rt-5');
   await page.click('[data-action="save-rating"]');
-  await page.waitForURL(/\/p\/pos-001/);
+  await page.waitForURL(/\?tab=map/);
   await page.goto(BASE() + '/app.html?user=u_anna#/a/an-kvartal1?tab=report');
   await bodyHas(page, 'Проверка гипотезы');
   assert.equal((await page.locator('.tiles .tile .num').allInnerTexts())[0], '1 из 4');
@@ -566,6 +572,85 @@ test('Переключение роли в шапке: Анна → Елена �
   await bodyHas(page, 'Согласование');
   assert.match(await page.locator('.role-chip').innerText(), /HRD · Елена Павлова/);
   await ctx.close();
+});
+
+test('Ручное время: метрика обновляется сразу, фокус остаётся в поле, первый клик по «Скопировать отчёт» срабатывает', async () => {
+  const { ctx, page, errors } = await open('/app.html?user=u_anna#/a/an-kvartal1/p/pos-002', { permissions: ['clipboard-read', 'clipboard-write'] });
+  await page.waitForSelector('[data-action="accept-rec"]');
+  for (let left = 3; left >= 0; left--) {
+    await page.locator('[data-action="accept-rec"]').first().click();
+    await page.waitForFunction((n) => document.querySelectorAll('[data-action="accept-rec"]').length === n, left);
+  }
+  await page.check('#rt-4');
+  await page.click('[data-action="save-rating"]');
+  await page.waitForURL(/\?tab=map/);
+  await page.goto(BASE() + '/app.html?user=u_anna#/a/an-kvartal1?tab=report');
+  await page.waitForSelector('#manual-minutes');
+  await page.click('#manual-minutes');
+  await page.keyboard.type('45');
+  // значение сохранилось и метрика пересчиталась без перерисовки экрана
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('fx:v1:a:an-kvartal1')).manualMinutes), 45);
+  assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.id), 'manual-minutes');
+  assert.match(await page.locator('#hyp-time').innerText(), /сокращение \d+%/);
+  // первый же клик по кнопке копирования срабатывает: клик не теряется из-за перерисовки
+  await page.click('[data-action="copy-report"]');
+  await page.waitForFunction(() => [...document.querySelectorAll('.toast')].some((t) => t.textContent.includes('Таблица скопирована')), null, { timeout: 4000 });
+  const tsv = await page.evaluate(() => navigator.clipboard.readText());
+  assert.equal(tsv.split(/\r?\n/)[0].split('\t').length, 12);
+  assert.match(tsv, /Бухгалтер по расчёту заработной платы/);
+  await ctx.close();
+  assert.deepEqual(errors, []);
+});
+
+test('Карточка должности: после последнего решения блок оценки прокручивается в зону видимости', async () => {
+  const { ctx, page, errors } = await open('/app.html?user=u_anna#/a/an-kvartal1/p/pos-002');
+  await page.waitForSelector('[data-action="accept-rec"]');
+  for (let left = 3; left >= 1; left--) {
+    await page.locator('[data-action="accept-rec"]').first().click();
+    await page.waitForFunction((n) => document.querySelectorAll('[data-action="accept-rec"]').length === n, left);
+  }
+  assert.equal(await page.locator('#go-rating').count(), 0);
+  // последнее решение -> блок оценки прокручивается в зону видимости
+  await page.locator('[data-action="accept-rec"]').first().click();
+  await page.waitForSelector('#rating-box');
+  await page.waitForSelector('#go-rating');
+  // плавная прокрутка (scroll-behavior: smooth) должна довести блок оценки в видимую область
+  await page.waitForFunction(() => {
+    const r = document.getElementById('rating-box').getBoundingClientRect();
+    return r.top >= 0 && r.bottom <= innerHeight;
+  }, null, { timeout: 4000 });
+  const vis = await page.evaluate(() => {
+    const r = document.getElementById('rating-box').getBoundingClientRect();
+    return r.top < innerHeight && r.bottom > 0;
+  });
+  assert.equal(vis, true, 'блок оценки должен быть виден после последнего решения');
+  assert.match(await page.locator('#rating-hint').innerText(), /осталось поставить оценку обоснованности/);
+  // уходим в начало страницы и возвращаемся к оценке кнопкой «Поставить оценку ↓»
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.click('#go-rating');
+  await page.waitForFunction(() => {
+    const r = document.getElementById('rating-box').getBoundingClientRect();
+    return r.top >= 0 && r.bottom <= innerHeight;
+  }, null, { timeout: 4000 });
+  const vis2 = await page.evaluate(() => {
+    const r = document.getElementById('rating-box').getBoundingClientRect();
+    return r.top < innerHeight && r.bottom > 0;
+  });
+  assert.equal(vis2, true);
+  assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.name), 'rating');
+  await ctx.close();
+  assert.deepEqual(errors, []);
+});
+
+test('Карточка должности: после выбора решения фокус остаётся на том же поле', async () => {
+  const { ctx, page, errors } = await open('/app.html?user=u_anna#/a/an-kvartal1/p/pos-002');
+  await page.waitForSelector('select[data-fn="PS-01.F2"]');
+  await page.selectOption('select[data-fn="PS-01.F2"]', 'keep');
+  await page.waitForSelector('[data-fn-status="PS-01.F2"]');
+  assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-fn')), 'PS-01.F2');
+  assert.equal(await page.locator('select[data-fn="PS-01.F2"]').inputValue(), 'keep');
+  await ctx.close();
+  assert.deepEqual(errors, []);
 });
 
 test('Адаптивность: лендинг и экраны приложения без горизонтальной прокрутки (360–1280 px)', async () => {
