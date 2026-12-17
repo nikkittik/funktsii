@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ФункцИИ — карта ИИ-трансформации штатного расписания</title>
+  <meta name="description" content="«ФункцИИ» — HR-сервис, который показывает, как генеративный ИИ повлияет на трудовые функции должностей: интервалы, рекомендации и отчёт для руководителя. Рабочий прототип.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/theme.js"></script>
+</head>
+<body class="landing">
+  <a class="skip-link" href="#main">К содержанию</a>
+
+  <header class="landing-header">
+    <div class="inner">
+      <a class="brand" href="index.html"><span class="brand-mark">Ф</span>ФункцИИ</a>
+      <nav class="landing-nav" aria-label="Разделы страницы">
+        <a href="#problem">Задача</a>
+        <a href="#features">Возможности</a>
+        <a href="#roles">Кому подходит</a>
+        <a href="#how">Как работает</a>
+        <a href="#faq">Вопросы</a>
+      </nav>
+      <div class="right">
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Сменить тему" title="Светлая или тёмная тема">◐</button>
+        <a class="btn btn-primary" href="app.html?user=u_anna" id="header-cta">Открыть прототип</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow">HR-tech · карта ИИ-трансформации штатного расписания</span>
+          <h1>Узнайте, как ИИ изменит каждую должность — <em>по трудовым функциям</em></h1>
+          <p class="lead">«ФункцИИ» привязывает должности компании к российским профстандартам и показывает по каждой трудовой функции, что возьмёт на себя генеративный ИИ, что он усилит, а что останется за человеком. С интервалом уверенности и готовой рекомендацией.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="app.html?user=u_anna" id="hero-cta">Открыть рабочий прототип →</a>
+            <a class="btn btn-secondary btn-lg" href="app.html?user=u_elena" id="hero-cta-hrd">Войти как HRD</a>
+          </div>
+          <ul class="trust-list">
+            <li>Опора на профстандарты</li>
+            <li>Оценка всегда интервалом</li>
+            <li>Без персональных данных</li>
+            <li>Старт — один CSV-файл</li>
+          </ul>
+          <div class="hero-note">Учебный прототип. Компания «Горизонт» и все цифры вымышлены; оценки ИИ рассчитаны заранее.</div>
+        </div>
+
+        <div class="mock-card" aria-label="Пример результата: карточка должности">
+          <div class="mock-head">
+            <div>
+              <div class="mock-title">Бухгалтер по расчёту заработной платы</div>
+              <div class="mock-sub">Финансы · 6 человек · ПС «Бухгалтер» · привязка 94%</div>
+            </div>
+            <span class="chip chip-high">Устойчиво высокий</span>
+          </div>
+          <div class="flex center gap-12 wrap" style="padding:12px 0 4px">
+            <div class="range grow"><div class="range-track"><span class="range-fill c-high" style="left:58%;width:16%"></span></div><span class="range-num">58–74</span></div>
+          </div>
+          <div class="mock-fn">
+            <div class="mock-fn-top"><span class="mock-fn-name">Составление первичных учётных документов</span><span class="chip chip-high">Автоматизация</span></div>
+            <div class="range mt-8"><div class="range-track"><span class="range-fill t-automation" style="left:70%;width:18%"></span></div><span class="range-num">70–88</span></div>
+            <div class="mock-fn-rec">→ Убрать из инструкции</div>
+          </div>
+          <div class="mock-fn">
+            <div class="mock-fn-top"><span class="mock-fn-name">Расчёт заработной платы и удержаний</span><span class="chip chip-aug">Дополнение</span></div>
+            <div class="range mt-8"><div class="range-track"><span class="range-fill t-augmentation" style="left:45%;width:17%"></span></div><span class="range-num">45–62</span></div>
+            <div class="mock-fn-rec">→ Обучить работе с ИИ</div>
+          </div>
+          <div class="mock-fn">
+            <div class="mock-fn-top"><span class="mock-fn-name">Подготовка отчётности в фонды и налоговую</span><span class="chip chip-undef">Не определено</span></div>
+            <div class="range mt-8"><div class="range-track"><span class="range-fill t-undefined" style="left:20%;width:55%"></span></div><span class="range-num">20–75</span></div>
+            <div class="mock-fn-rec">→ Проверить с экспертом · интервал шире 40 пунктов</div>
+          </div>
+          <div class="mock-foot"><span>4 трудовые функции</span><span>«Почему так» — по трудовым действиям</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="problem">
+      <div class="section-inner">
+        <div class="section-head">
+          <div class="kicker">Задача</div>
+          <h2>HRD спрашивает: «Какие должности изменит ИИ и кого переобучать?» — а у HR BP нет готового ответа</h2>
+          <p>Публичные списки «профессий риска» дают уровень профессии, а решения принимаются по функциям конкретной должности. Ручной разбор должностных инструкций — это часы на каждую должность, недели на подразделение и всё равно без меры уверенности, которую можно показать руководителю.</p>
+        </div>
+        <div class="grid-3">
+          <div class="feature-card">
+            <div class="f-icon">1–2 ч</div>
+            <h3>Дорого вручную</h3>
+            <p>Столько в среднем уходит на разбор одной должности: найти профстандарт, разложить функции, оценить каждую. На подразделение — недели.</p>
+          </div>
+          <div class="feature-card">
+            <div class="f-icon">?</div>
+            <h3>Нет меры уверенности</h3>
+            <p>Источники дают разные цифры и один «уровень риска». HR не может сказать руководителю, насколько оценке можно доверять.</p>
+          </div>
+          <div class="feature-card">
+            <div class="f-icon">↯</div>
+            <h3>Разговор о сокращениях</h3>
+            <p>Без ответа «куда перевести человека» обсуждение ИИ сводится к сокращениям, а не к плану обучения и перепроектированию должностей.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features" style="background:var(--surface-2);border-block:1px solid var(--border)">
+      <div class="section-inner">
+        <div class="section-head">
+          <div class="kicker">Что делает «ФункцИИ»</div>
+          <h2>От штатного расписания — к карте воздействия за один день</h2>
+          <p>Сервис работает на уровне должностей и трудовых функций, а не «профессий вообще». Каждая оценка объяснена трудовыми действиями профстандарта и показана интервалом.</p>
+        </div>
+        <div class="grid-3">
+          <div class="feature-card">
+            <div class="f-icon">↑</div>
+            <h3>Загрузка и автопривязка</h3>
+            <p>CSV или Excel-выгрузка штатного расписания. Сервис сам привязывает должности к профстандартам, а спорные (уверенность ниже 70%) выносит в отдельную очередь с тремя вариантами.</p>
+          </div>
+          <div class="feature-card">
+            <div class="f-icon">▦</div>
+            <h3>Карта подверженности</h3>
+            <p>Доли штата по классам «устойчиво высокий», «не определён» и «низкий», фильтр по подразделению, чипы классов и поиск по должности.</p>
+          </div>
+          <div class="feature-card">
+            <div class="f-icon">≡</div>
+            <h3>Карточка должности</h3>
+            <p>Трудовые функции по типам воздействия — автоматизация, дополнение, перестройка, низкое воздействие. У каждой: интервал «от — до», блок «Почему так» и рекомендация.</p>
+          </div>
+          <div class="feature-card">
+            <div class="f-icon">~</div>
+            <h3>Честная уверенность</h3>
+            <p>Если интервал оценки шире 40 пунктов, тип — «Не определено», а решение «Убрать из инструкции» требует подтверждения. Неуверенная оценка не прячется за средним.</p>
+          </div>
+          <div class="feature-card">
+            <div class="f-icon">✓</div>
+            <h3>Решения и согласование</h3>
+            <p>HR BP принимает или меняет рекомендацию по каждой функции и отправляет анализ HRD. HRD видит все анализы, утверждает их или возвращает на доработку с комментарием.</p>
+          </div>
+          <div class="feature-card">
+            <div class="f-icon">↧</div>
+            <h3>Отчёт для Excel</h3>
+            <p>Таблица из 12 колонок: должность, функция, тип, интервал, рекомендация ИИ, решение HR, оценка обоснованности. Плюс медиана времени и проверка гипотезы.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="roles">
+      <div class="section-inner">
+        <div class="section-head">
+          <div class="kicker">Кому подходит</div>
+          <h2>Три роли — три готовых сценария</h2>
+          <p>Прототип можно открыть под любой тестовой ролью в один клик — логин и пароль не нужны. Данные хранятся только в вашем браузере.</p>
+        </div>
+        <div class="roles-grid">
+          <div class="role-card">
+            <span class="chip chip-info">HR BP</span>
+            <div class="role-name">Разобрать должности и передать решение</div>
+            <p class="role-desc">Загрузите выгрузку из 1С, проверьте только спорные привязки, пройдите карту и карточки должностей: «Почему так», решение или рекомендация ИИ, оценка обоснованности. Отправьте анализ HRD.</p>
+            <div class="role-cred">Тестовый пользователь: HR BP · Анна Смирнова</div>
+            <a class="btn btn-primary" href="app.html?user=u_anna" data-role-link="hrbp">Войти как HR BP →</a>
+          </div>
+          <div class="role-card">
+            <span class="chip chip-ok">HRD</span>
+            <div class="role-name">Утвердить анализ или вернуть на доработку</div>
+            <p class="role-desc">Посмотрите масштаб по классам и подразделениям, откройте анализ автора, сверьте решения по функциям, утвердите его или верните с комментарием, что нужно исправить.</p>
+            <div class="role-cred">Тестовый пользователь: HRD · Елена Павлова</div>
+            <a class="btn btn-secondary" href="app.html?user=u_elena" data-role-link="hrd">Войти как HRD →</a>
+          </div>
+          <div class="role-card">
+            <span class="chip chip-high">L&amp;D · руководитель</span>
+            <div class="role-name">Получить план для обучения и перепроектирования</div>
+            <p class="role-desc">Откройте готовый отчёт по должности «Бухгалтер по расчёту заработной платы» или всему штатному расписанию: какие функции убрать из инструкции, кого обучить работе с ИИ, что проверить с экспертом.</p>
+            <div class="role-cred">Пример: отчёт «Штатное расписание, I квартал»</div>
+            <a class="btn btn-secondary" href="app.html?user=u_anna#/a/an-kvartal1?tab=report" data-role-link="ld">Открыть пример отчёта →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how" style="background:var(--surface-2);border-block:1px solid var(--border)">
+      <div class="section-inner">
+        <div class="section-head">
+          <div class="kicker">Как это работает</div>
+          <h2>Четыре шага основного сценария</h2>
+          <p>Сценарий начинается с файла, который есть у любой компании, и заканчивается таблицей для руководителя и согласованием HRD.</p>
+        </div>
+        <div class="steps-4">
+          <div class="step-card"><div class="step-num">1</div><h3>Загрузите штатное расписание</h3><p>CSV с колонками «Подразделение», «Должность», «Штат» — или демо-данные компании «Горизонт», 13 должностей.</p></div>
+          <div class="step-card"><div class="step-num">2</div><h3>Проверьте привязку</h3><p>Уверенные привязки не отнимают время. Спорные — в очереди с тремя вариантами: выберите стандарт или «Нет подходящего стандарта».</p></div>
+          <div class="step-card"><div class="step-num">3</div><h3>Разберите должности</h3><p>На карте видно, с каких должностей начать. В карточке — функции, интервалы, «Почему так», рекомендация и ваше решение.</p></div>
+          <div class="step-card"><div class="step-num">4</div><h3>Отправьте отчёт</h3><p>Скопируйте таблицу в Excel и отправьте анализ HRD: он утвердит его или вернёт на доработку с комментарием.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="compare">
+      <div class="section-inner">
+        <div class="section-head">
+          <div class="kicker">Чем отличается</div>
+          <h2>Трудовые функции профстандарта, интервал и решение по каждой функции</h2>
+        </div>
+        <div class="diff-table-wrap">
+          <table class="diff-table">
+            <thead>
+              <tr><th>Критерий</th><th class="ours">«ФункцИИ»</th><th>Списки «профессий риска»</th><th>Excel + LLM-чат</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Уровень анализа</td><td class="ours">Трудовые функции и действия должности</td><td class="no">Профессия целиком</td><td class="no">Как получится, по одной должности</td></tr>
+              <tr><td>Основа</td><td class="ours">Российские профессиональные стандарты</td><td class="no">Зарубежные классификаторы</td><td class="no">Нет источников</td></tr>
+              <tr><td>Мера уверенности</td><td class="ours">Интервал «от — до» и класс «Не определено»</td><td class="no">Нет</td><td class="no">Нет, ответы не воспроизводятся</td></tr>
+              <tr><td>Что нужно для старта</td><td class="ours">Один CSV-файл, без интеграций и персональных данных</td><td class="no">Ручное сопоставление</td><td class="no">Время HR и риск утечки данных</td></tr>
+              <tr><td>Результат</td><td class="ours">Рекомендация по каждой функции и таблица для Excel</td><td class="no">Список профессий и тренды</td><td class="no">Таблица без обоснования</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq" style="background:var(--surface-2);border-block:1px solid var(--border)">
+      <div class="section-inner">
+        <div class="section-head">
+          <div class="kicker">Вопросы</div>
+          <h2>Коротко о важном</h2>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Это настоящий продукт?</summary>
+            <div class="faq-body">Это рабочий учебный прототип по курсу «Разработка цифровых продуктов» НИУ ВШЭ. Компания «Горизонт», должности, численность и все оценки вымышлены. Оценки ИИ рассчитаны заранее и хранятся в справочнике — живого вызова модели нет, интерфейс подписывает это на каждом экране.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Нужно ли регистрироваться или что-то устанавливать?</summary>
+            <div class="faq-body">Нет. Прототип открывается по ссылке в браузере на компьютере и телефоне. Вход — под тестовой ролью в один клик: Анна Смирнова и Борис Орлов (HR BP), Елена Павлова (HRD). Переключатель «Войти как» есть в шапке приложения.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Откуда берутся оценки и что означает интервал?</summary>
+            <div class="faq-body">Оценки опираются на учебный справочник из 21 профстандарта и 60 трудовых функций. Подверженность — оценка от 0 до 100: какую часть работы ИИ может взять на себя. Она всегда показана интервалом «от — до»; чем шире интервал, тем меньше уверенность. Если ширина больше 40 пунктов, тип воздействия — «Не определено», и решение «Убрать из инструкции» требует подтверждения.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Что с персональными данными?</summary>
+            <div class="faq-body">Сервис работает на уровне должностей: нужны только подразделение, название должности и численность. Колонки с ФИО не читаются и не сохраняются, файл обрабатывается прямо в браузере. В демо-версии все данные хранятся только в вашем браузере (localStorage).</div>
+          </details>
+          <details class="faq-item">
+            <summary>Как проверить роли и права доступа?</summary>
+            <div class="faq-body">HR BP (Анна, Борис) создаёт свои анализы, принимает решения и отправляет их HRD; чужой анализ по ссылке не откроется, раздел «Согласование» недоступен. HRD (Елена) видит все отправленные анализы, утверждает их или возвращает на доработку с комментарием. Роль переключается в шапке приложения.</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-inner">
+        <div class="cta-band">
+          <div>
+            <h2>Посмотрите, как это работает на штатном расписании «Горизонта»</h2>
+            <p>Демо-компания: 13 должностей, 191 человек, 8 подразделений. Откройте прототип и пройдите сценарий за 5 минут.</p>
+          </div>
+          <div class="flex gap-12 wrap">
+            <a class="btn btn-secondary btn-lg" href="app.html?user=u_anna" id="footer-cta">Открыть прототип →</a>
+            <a class="btn btn-ghost btn-lg" href="app.html?user=u_elena">Войти как HRD</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>«ФункцИИ» — учебный проект по курсу «Разработка цифровых продуктов», НИУ ВШЭ. Все компании, должности и цифры вымышлены.</span>
+      <span><a href="app.html?user=u_anna">Прототип</a> · <a href="#problem">Задача</a> · <a href="#faq">Вопросы</a></span>
+    </div>
+  </footer>
+</body>
+</html>

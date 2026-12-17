@@ -1,0 +1,7 @@
+tests/node_modules/
+tests/e2e_out.txt
+tests/dbg*.mjs
+tests/shots.mjs
+*.log
+dist/
+
